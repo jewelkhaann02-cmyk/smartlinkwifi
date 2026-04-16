@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NetAdmin Pro — ISP Billing & Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060b14;--surface:#0c1424;--surface2:#111e30;--surface3:#162234;
+  --border:#1a2d45;--border2:#223550;
+  --cyan:#00e5ff;--cyan2:#00b8d4;--green:#00e676;--red:#ff1744;
+  --amber:#ffab00;--purple:#7c4dff;--pink:#f50057;
+  --text:#cdd6e8;--text2:#8fa3bf;--text3:#4a6580;
+  --font:'Exo 2',sans-serif;--mono:'JetBrains Mono',monospace;
+  --head:'Rajdhani',sans-serif;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;overflow:hidden}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font-family:var(--font)}
+input,select,textarea{font-family:var(--font)}
+#app{display:flex;height:100vh;overflow:hidden}
+#sidebar{width:220px;min-width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:relative;z-index:10;}
+#sidebar::before{content:'';position:absolute;top:0;right:0;width:1px;height:100%;background:linear-gradient(180deg,transparent,var(--cyan),transparent);opacity:.3;}
+.logo{padding:18px 16px;border-bottom:1px solid var(--border)}
+.logo-text{font-family:var(--head);font-size:20px;font-weight:700;letter-spacing:2px;color:#fff}
+.logo-text span{color:var(--cyan)}
+.logo-sub{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:1.5px;margin-top:3px;text-transform:uppercase}
+.logo-badge{display:inline-block;background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.2);color:var(--cyan);font-size:9px;padding:1px 6px;border-radius:10px;font-family:var(--mono);margin-top:6px}
+.nav{flex:1;overflow-y:auto;padding:10px 0}
+.nav-section{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--text3);padding:12px 16px 6px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;color:var(--text2);font-size:13px;font-weight:600;transition:.15s;border-left:3px solid transparent;position:relative;letter-spacing:.3px;}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.nav-item.active{color:var(--cyan);border-left-color:var(--cyan);background:rgba(0,229,255,.05)}
+.nav-item .nav-ico{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;padding:1px 6px;border-radius:8px;font-family:var(--mono)}
+.sidebar-footer{padding:12px 16px;border-top:1px solid var(--border)}
+.sys-status{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;color:var(--text3)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;height:52px;display:flex;align-items:center;gap:16px;flex-shrink:0;}
+.topbar-title{font-family:var(--head);font-size:18px;font-weight:700;letter-spacing:1px;color:#fff;flex:1}
+.topbar-time{font-family:var(--mono);font-size:11px;color:var(--text3)}
+.topbar-alerts{display:flex;align-items:center;gap:8px}
+.alert-chip{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;font-family:var(--mono);font-size:10px;letter-spacing:.5px;}
+.alert-chip.danger{background:rgba(255,23,68,.1);border:1px solid rgba(255,23,68,.25);color:var(--red)}
+.alert-chip.warn{background:rgba(255,171,0,.1);border:1px solid rgba(255,171,0,.25);color:var(--amber)}
+.alert-chip.ok{background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.25);color:var(--green)}
+#content{flex:1;overflow-y:auto;padding:20px 24px}
+.page{display:none}
+.page.active{display:block;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.page-header{margin-bottom:20px}
+.page-title{font-family:var(--head);font-size:24px;font-weight:700;letter-spacing:1px;color:#fff}
+.page-sub{font-family:var(--mono);font-size:11px;color:var(--text3);margin-top:3px;letter-spacing:.5px}
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;position:relative;overflow:hidden;transition:.2s;}
+.stat:hover{border-color:var(--border2);transform:translateY(-1px)}
+.stat::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--c,var(--cyan))}
+.stat-label{font-family:var(--mono);font-size:9px;letter-spacing:1.5px;color:var(--text3);text-transform:uppercase}
+.stat-val{font-family:var(--head);font-size:28px;font-weight:700;color:#fff;margin:4px 0 2px;letter-spacing:-1px}
+.stat-detail{font-family:var(--mono);font-size:10px;color:var(--text3)}
+.stat-icon{position:absolute;right:14px;top:14px;font-size:22px;opacity:.15}
+.toolbar{display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap}
+.search{flex:1;min-width:200px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:9px 13px;color:var(--text);font-size:13px;outline:none;transition:.2s;}
+.search:focus{border-color:var(--cyan)}
+.search::placeholder{color:var(--text3)}
+.filter-select{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:9px 12px;color:var(--text);font-size:12px;outline:none;cursor:pointer;}
+.filter-select:focus{border-color:var(--cyan)}
+.btn{padding:8px 16px;border-radius:7px;font-family:var(--font);font-weight:700;font-size:12px;border:none;transition:.15s;display:inline-flex;align-items:center;gap:6px;letter-spacing:.3px;white-space:nowrap;}
+.btn-cyan{background:var(--cyan);color:#000}.btn-cyan:hover{background:var(--cyan2)}
+.btn-green{background:var(--green);color:#000}.btn-green:hover{background:#00c060}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:#d50000}
+.btn-amber{background:var(--amber);color:#000}.btn-amber:hover{background:#ff8f00}
+.btn-purple{background:var(--purple);color:#fff}.btn-purple:hover{background:#6200ea}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}.btn-ghost:hover{color:var(--text);border-color:var(--border2)}
+.btn-sm{padding:5px 11px;font-size:11px}
+.btn-xs{padding:3px 8px;font-size:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.tbl-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.tbl-wrap table{width:100%;border-collapse:collapse}
+.tbl-wrap thead th{padding:11px 14px;text-align:left;font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);background:var(--surface2);border-bottom:1px solid var(--border);}
+.tbl-wrap tbody tr{border-bottom:1px solid var(--border);transition:.1s}
+.tbl-wrap tbody tr:last-child{border:none}
+.tbl-wrap tbody tr:hover{background:rgba(255,255,255,.02)}
+.tbl-wrap td{padding:12px 14px;vertical-align:middle}
+.mono{font-family:var(--mono);font-size:12px}
+.name-cell .n{font-weight:700;font-size:14px;color:#fff}
+.name-cell .e{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:2px}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.b-active{background:rgba(0,230,118,.12);color:var(--green);border:1px solid rgba(0,230,118,.2)}
+.b-suspended{background:rgba(255,23,68,.12);color:var(--red);border:1px solid rgba(255,23,68,.2)}
+.b-expired{background:rgba(255,171,0,.12);color:var(--amber);border:1px solid rgba(255,171,0,.2)}
+.b-pending{background:rgba(124,77,255,.12);color:var(--purple);border:1px solid rgba(124,77,255,.2)}
+.b-paid{background:rgba(0,230,118,.12);color:var(--green)}
+.b-unpaid{background:rgba(255,171,0,.12);color:var(--amber)}
+.b-overdue{background:rgba(255,23,68,.15);color:var(--red);border:1px solid var(--red);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.b-online{background:rgba(0,230,118,.12);color:var(--green)}
+.b-offline{background:rgba(255,23,68,.12);color:var(--red)}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1000;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(6px);}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:14px;width:100%;max-width:620px;max-height:92vh;overflow-y:auto;animation:modalPop .2s ease;}
+.modal.wide{max-width:820px}
+@keyframes modalPop{from{opacity:0;transform:scale(.95) translateY(12px)}to{opacity:1;transform:none}}
+.modal-hd{padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:1;}
+.modal-title{font-family:var(--head);font-size:18px;font-weight:700;letter-spacing:.5px;color:#fff}
+.modal-close{background:none;border:none;color:var(--text3);font-size:18px;transition:.15s}
+.modal-close:hover{color:var(--red)}
+.modal-body{padding:22px}
+.modal-ft{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;background:var(--surface2);border-radius:0 0 14px 14px}
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.fg label{font-family:var(--mono);font-size:10px;letter-spacing:1px;color:var(--text3);text-transform:uppercase}
+.fg input,.fg select,.fg textarea{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:9px 12px;color:var(--text);font-size:13px;outline:none;transition:.2s;width:100%;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--cyan)}
+.fg select option{background:var(--surface2)}
+.fg textarea{resize:vertical;min-height:65px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.span2{grid-column:span 2}
+.sec-hdr{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin:20px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.sec-hdr::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--cyan)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;transition:.2s}
+.card:hover{border-color:var(--border2)}
+.card-grid{display:grid;gap:12px}
+.card-grid-2{grid-template-columns:1fr 1fr}
+.card-grid-3{grid-template-columns:1fr 1fr 1fr}
+.device-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;display:flex;align-items:flex-start;gap:14px;transition:.2s;}
+.device-card:hover{border-color:var(--cyan);box-shadow:0 0 16px rgba(0,229,255,.06)}
+.device-icon{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.device-icon.olt{background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.2)}
+.device-icon.mt{background:rgba(124,77,255,.1);border:1px solid rgba(124,77,255,.2)}
+.device-info{flex:1}
+.device-name{font-weight:700;font-size:14px;color:#fff;margin-bottom:3px}
+.device-meta{font-family:var(--mono);font-size:10px;color:var(--text3);line-height:1.8}
+.device-actions{display:flex;gap:6px;margin-top:8px}
+.ip-pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:7px}
+.ip-tile{font-family:var(--mono);font-size:11px;padding:8px 10px;border-radius:7px;border:1px solid var(--border);text-align:center;cursor:pointer;transition:.15s;}
+.ip-tile:hover{border-color:var(--border2)}
+.ip-tile.used{background:rgba(0,229,255,.06);color:var(--cyan);border-color:rgba(0,229,255,.18)}
+.ip-tile.free{color:var(--text3)}
+.ip-tile.expired{background:rgba(255,23,68,.06);color:var(--red);border-color:rgba(255,23,68,.18)}
+.ip-tile .owner{font-size:9px;opacity:.7;margin-top:2px}
+.log-box{background:#030810;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-family:var(--mono);font-size:11px;max-height:200px;overflow-y:auto;line-height:1.9;}
+.log-ok{color:var(--green)}
+.log-err{color:var(--red)}
+.log-warn{color:var(--amber)}
+.log-info{color:var(--cyan)}
+.prog-bar{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin:8px 0}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:3px;transition:width .4s}
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.plan-tile{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:14px;cursor:pointer;transition:.15s;position:relative;}
+.plan-tile:hover,.plan-tile.sel{border-color:var(--cyan);background:rgba(0,229,255,.05)}
+.plan-tile.sel::after{content:'✓';position:absolute;top:8px;right:10px;color:var(--cyan);font-size:14px;font-weight:700}
+.plan-name{font-weight:700;font-size:13px;margin-bottom:3px}
+.plan-speed{font-family:var(--mono);font-size:10px;color:var(--text3)}
+.plan-price{font-family:var(--head);font-size:22px;font-weight:700;color:var(--cyan);margin-top:7px}
+.inv-item{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:14px 18px;display:flex;align-items:center;gap:14px;margin-bottom:8px;transition:.15s;}
+.inv-item:hover{border-color:var(--border2)}
+.inv-id{font-family:var(--mono);font-size:10px;color:var(--text3)}
+.inv-name{font-weight:700;font-size:14px;color:#fff;margin:2px 0}
+.inv-detail{font-family:var(--mono);font-size:10px;color:var(--text3)}
+.inv-amount{font-family:var(--head);font-size:22px;font-weight:700;color:var(--cyan);min-width:100px;text-align:right}
+.cust-hdr{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.cust-avatar{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--purple));display:flex;align-items:center;justify-content:center;font-family:var(--head);font-size:22px;font-weight:700;color:#000;flex-shrink:0;}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.detail-item label{font-family:var(--mono);font-size:9px;letter-spacing:1px;color:var(--text3);text-transform:uppercase;display:block;margin-bottom:3px}
+.detail-item .val{font-size:13px;font-weight:600;color:var(--text)}
+.detail-item .val.c{font-family:var(--mono);color:var(--cyan)}
+#toast{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+.toast-item{padding:11px 16px;border-radius:8px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;min-width:260px;animation:slideIn .3s ease;box-shadow:0 4px 20px rgba(0,0,0,.4);}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+.toast-ok{background:#052a18;border:1px solid rgba(0,230,118,.3);color:var(--green)}
+.toast-err{background:#2a0508;border:1px solid rgba(255,23,68,.3);color:var(--red)}
+.toast-warn{background:#2a1c00;border:1px solid rgba(255,171,0,.3);color:var(--amber)}
+.toast-info{background:#001f2a;border:1px solid rgba(0,229,255,.3);color:var(--cyan)}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.expire-row td{background:rgba(255,171,0,.04)}
+.expired-row td{background:rgba(255,23,68,.04)}
+@media(max-width:1200px){.stats-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){#sidebar{width:60px;min-width:60px}.nav-item span:not(.nav-ico){display:none}.logo-text,.logo-sub,.logo-badge,.nav-section,.sidebar-footer .sys-label{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="logo">
+    <div class="logo-text">Net<span>Admin</span></div>
+    <div class="logo-sub">ISP Management Suite</div>
+    <div class="logo-badge">PRO v3.0</div>
+  </div>
+  <nav class="nav" id="nav">
+    <div class="nav-section">Core</div>
+    <div class="nav-item active" data-page="dashboard"><span class="nav-ico">⬡</span><span>Dashboard</span></div>
+    <div class="nav-item" data-page="customers"><span class="nav-ico">◉</span><span>Customers</span><span class="nav-badge" id="nb-expired" style="display:none">0</span></div>
+    <div class="nav-item" data-page="billing"><span class="nav-ico">◎</span><span>Billing</span><span class="nav-badge" id="nb-unpaid" style="display:none">0</span></div>
+    <div class="nav-item" data-page="autobill"><span class="nav-ico">⟳</span><span>Auto Billing</span></div>
+    <div class="nav-section">Network</div>
+    <div class="nav-item" data-page="olt"><span class="nav-ico">◈</span><span>OLT Devices</span></div>
+    <div class="nav-item" data-page="mikrotik"><span class="nav-ico">◆</span><span>MikroTik</span></div>
+    <div class="nav-item" data-page="ippool"><span class="nav-ico">◇</span><span>IP Pool</span></div>
+    <div class="nav-section">Config</div>
+    <div class="nav-item" data-page="plans"><span class="nav-ico">▣</span><span>Plans</span></div>
+    <div class="nav-item" data-page="reports"><span class="nav-ico">▦</span><span>Reports</span></div>
+    <div class="nav-item" data-page="settings"><span class="nav-ico">⚙</span><span>Settings</span></div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="sys-status">
+      <span class="dot"></span>
+      <span class="sys-label">System Online</span>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-alerts" id="topbar-alerts"></div>
+    <div class="topbar-time" id="topbar-time"></div>
+  </div>
+  <div id="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid" id="dash-stats"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+        <div>
+          <div class="sec-hdr">Expiring Soon (7 days)</div>
+          <div id="dash-expiring"></div>
+        </div>
+        <div>
+          <div class="sec-hdr">Overdue Invoices</div>
+          <div id="dash-overdue"></div>
+        </div>
+      </div>
+      <div class="sec-hdr">Recent Customers</div>
+      <div class="tbl-wrap" id="dash-recent-tbl"></div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div class="page" id="page-customers">
+      <div class="page-header">
+        <div class="page-title">Customers</div>
+        <div class="page-sub">MANAGE · ACCOUNTS · IP · CREDENTIALS · AUTO-DISCONNECT</div>
+      </div>
+      <div class="toolbar">
+        <input class="search" id="cust-search" placeholder="🔍  Search name, email, phone, IP…">
+        <select class="filter-select" id="cust-filter">
+          <option value="">All Status</option>
+          <option value="active">Active</option>
+          <option value="suspended">Suspended</option>
+          <option value="expired">Expired</option>
+          <option value="pending">Pending</option>
+        </select>
+        <select class="filter-select" id="cust-plan-filter">
+          <option value="">All Plans</option>
+        </select>
+        <button class="btn btn-cyan" onclick="openAddCustomer()">＋ Add Customer</button>
+        <button class="btn btn-amber" onclick="checkExpirations()">⚡ Check Expirations</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Customer</th><th>IP / MAC</th><th>Plan</th><th>Expire Date</th>
+            <th>Balance (৳)</th><th>OLT/MT Port</th><th>Status</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="cust-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BILLING -->
+    <div class="page" id="page-billing">
+      <div class="page-header">
+        <div class="page-title">Billing & Invoices</div>
+        <div class="page-sub">INVOICE MANAGEMENT · BDT CURRENCY · PAYMENT TRACKING</div>
+      </div>
+      <div class="toolbar">
+        <input class="search" id="bill-search" placeholder="🔍  Search invoice, customer…">
+        <select class="filter-select" id="bill-filter">
+          <option value="">All Status</option>
+          <option value="paid">Paid</option>
+          <option value="unpaid">Unpaid</option>
+          <option value="overdue">Overdue</option>
+        </select>
+        <button class="btn btn-cyan" onclick="openNewInvoice()">＋ New Invoice</button>
+        <button class="btn btn-ghost" onclick="exportInvoices()">↓ Export CSV</button>
+      </div>
+      <div id="invoice-list"></div>
+    </div>
+
+    <!-- AUTO BILLING -->
+    <div class="page" id="page-autobill">
+      <div class="page-header">
+        <div class="page-title">Auto Billing Engine</div>
+        <div class="page-sub">AUTOMATED · INVOICE GENERATION · DISCONNECT CONTROL</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card">
+          <div class="sec-hdr" style="margin-top:0">Billing Run</div>
+          <p style="color:var(--text2);font-size:12px;margin-bottom:14px;line-height:1.7">
+            Generates invoices for all active customers, updates expiry dates,
+            and sends disconnect commands to OLT/MikroTik for expired accounts.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+            <button class="btn btn-cyan" id="run-btn" onclick="runAutoBilling()">▶ Run Auto Billing</button>
+            <button class="btn btn-red" onclick="runDisconnect()">⛔ Disconnect Expired</button>
+            <button class="btn btn-green" onclick="runReconnect()">✅ Reconnect Paid</button>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" id="bill-prog" style="width:0%"></div></div>
+          <div id="bill-status" style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:10px"></div>
+          <div class="log-box" id="bill-log"><div class="log-info">// Auto billing engine ready</div></div>
+        </div>
+        <div class="card">
+          <div class="sec-hdr" style="margin-top:0">Scheduled Tasks</div>
+          <div id="sched-list"></div>
+          <div class="sec-hdr">Upcoming Bills</div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Customer</th><th>Plan</th><th>Amount</th><th>Bill Date</th></tr></thead>
+              <tbody id="upcoming-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OLT DEVICES -->
+    <div class="page" id="page-olt">
+      <div class="page-header">
+        <div class="page-title">OLT Devices</div>
+        <div class="page-sub">OPTICAL LINE TERMINAL · GPON/EPON · AUTO-DISCONNECT</div>
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-cyan" onclick="openAddOLT()">＋ Add OLT Device</button>
+        <button class="btn btn-ghost" onclick="pingAllOLT()">⚡ Ping All</button>
+      </div>
+      <div id="olt-cards" class="card-grid card-grid-2" style="margin-bottom:20px"></div>
+      <div class="sec-hdr">OLT Port Assignments</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>OLT Device</th><th>Port/ONT</th><th>Customer</th><th>VLAN</th><th>Signal (dBm)</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="olt-port-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MIKROTIK -->
+    <div class="page" id="page-mikrotik">
+      <div class="page-header">
+        <div class="page-title">MikroTik Routers</div>
+        <div class="page-sub">ROUTEROS · API CONTROL · AUTO ENABLE/DISABLE</div>
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-purple" onclick="openAddMikroTik()">＋ Add MikroTik</button>
+        <button class="btn btn-ghost" onclick="pingAllMT()">⚡ Ping All</button>
+        <button class="btn btn-ghost" onclick="syncMT()">⟳ Sync All</button>
+      </div>
+      <div id="mt-cards" class="card-grid card-grid-2" style="margin-bottom:20px"></div>
+      <div class="sec-hdr">PPPoE / DHCP Users</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>MikroTik</th><th>Username</th><th>IP</th><th>Rate Limit</th><th>Customer</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="mt-user-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- IP POOL -->
+    <div class="page" id="page-ippool">
+      <div class="page-header">
+        <div class="page-title">IP Address Pool</div>
+        <div class="page-sub">DHCP · STATIC · ASSIGNMENT MANAGEMENT</div>
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-cyan" onclick="openAddSubnet()">＋ Add Subnet</button>
+        <div style="display:flex;gap:8px;align-items:center;font-family:var(--mono);font-size:11px;color:var(--text3);margin-left:auto">
+          <span style="color:var(--cyan)">■</span> Used
+          <span style="color:var(--red)">■</span> Expired
+          <span style="color:var(--text3)">■</span> Free
+        </div>
+      </div>
+      <div id="ip-subnets"></div>
+    </div>
+
+    <!-- PLANS -->
+    <div class="page" id="page-plans">
+      <div class="page-header">
+        <div class="page-title">Service Plans</div>
+        <div class="page-sub">PRICING · SPEED · BANDWIDTH PROFILES</div>
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-cyan" onclick="openAddPlan()">＋ New Plan</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Plan Name</th><th>Download</th><th>Upload</th><th>Burst</th><th>Price/Mo (৳)</th><th>FUP (GB)</th><th>Subscribers</th><th>Revenue/Mo</th><th>Actions</th></tr></thead>
+          <tbody id="plans-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="page" id="page-reports">
+      <div class="page-header">
+        <div class="page-title">Reports & Analytics</div>
+        <div class="page-sub">REVENUE · GROWTH · NETWORK STATS</div>
+      </div>
+      <div class="stats-grid" id="report-stats"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card">
+          <div class="sec-hdr" style="margin-top:0">Plan Distribution</div>
+          <div id="plan-dist"></div>
+        </div>
+        <div class="card">
+          <div class="sec-hdr" style="margin-top:0">Payment Summary</div>
+          <div id="pay-summary"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <div class="page-title">System Settings</div>
+        <div class="page-sub">COMPANY · BILLING · NETWORK · NOTIFICATIONS</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card">
+          <div class="sec-hdr" style="margin-top:0">Company Information</div>
+          <div class="fg"><label>ISP Name</label><input id="s-isp-name" value="SpeedNet Bangladesh"></div>
+          <div class="fg"><label>Address</label><input id="s-address" value="Dhaka, Bangladesh"></div>
+          <div class="fg"><label>Phone</label><input id="s-phone" value="+880 1700-000000"></div>
+          <div class="fg"><label>Email</label><input id="s-email" value="billing@speednet.com.bd"></div>
+          <div class="fg"><label>License Key</label><input id="s-lic" value="SN-PRO-2025-XXXX" style="font-family:var(--mono)"></div>
+          <button class="btn btn-cyan" onclick="toast('Settings saved','ok')">💾 Save</button>
+        </div>
+        <div class="card">
+          <div class="sec-hdr" style="margin-top:0">Billing Configuration</div>
+          <div class="fg"><label>Currency</label><input value="BDT (৳)" readonly></div>
+          <div class="fg"><label>Late Fee (%)</label><input id="s-latefee" value="5" type="number"></div>
+          <div class="fg"><label>Grace Period (days)</label><input id="s-grace" value="3" type="number"></div>
+          <div class="fg"><label>Auto Disconnect After (days overdue)</label><input id="s-autodis" value="1" type="number"></div>
+          <div class="fg"><label>Auto Bill Day of Month</label><input id="s-billday" value="1" type="number" min="1" max="28"></div>
+          <button class="btn btn-cyan" onclick="toast('Billing settings saved','ok')">💾 Save</button>
+        </div>
+        <div class="card">
+          <div class="sec-hdr" style="margin-top:0">MikroTik API Settings</div>
+          <div class="fg"><label>Default API Port</label><input value="8728"></div>
+          <div class="fg"><label>API Username</label><input value="admin"></div>
+          <div class="fg"><label>Connection Timeout (sec)</label><input value="5" type="number"></div>
+          <button class="btn btn-purple" onclick="toast('MikroTik settings saved','ok')">💾 Save</button>
+        </div>
+        <div class="card">
+          <div class="sec-hdr" style="margin-top:0">SMS / Email Notifications</div>
+          <div class="fg"><label>SMS Gateway URL</label><input value="https://sms.gateway.bd/api/send"></div>
+          <div class="fg"><label>SMS API Key</label><input value="sk_live_xxxx" type="password"></div>
+          <div class="fg"><label>SMTP Server</label><input value="mail.speednet.com.bd"></div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px">
+            <label style="font-family:var(--mono);font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Notify On</label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px"><input type="checkbox" checked> Invoice Generated</label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px"><input type="checkbox" checked> Payment Received</label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px"><input type="checkbox" checked> Account Expired</label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px"><input type="checkbox"> Disconnect Action</label>
+          </div>
+          <button class="btn btn-green" onclick="toast('Notification settings saved','ok')">💾 Save</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<div id="toast"></div>
+
+<div class="overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-box">
+    <div class="modal-hd">
+      <span class="modal-title" id="modal-title">Modal</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-ft" id="modal-ft"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════
+const uid = () => Math.random().toString(36).slice(2,9).toUpperCase();
+const today = () => new Date().toISOString().split('T')[0];
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x.toISOString().split('T')[0]; };
+const fmtDate = d => new Date(d).toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'});
+const taka = n => '৳' + Number(n).toLocaleString('en-IN');
+const daysDiff = (a, b) => Math.round((new Date(a) - new Date(b)) / (1000*60*60*24));
+const getV = id => document.getElementById(id)?.value || '';
+
+// ══════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════
+let PLANS = [
+  {id:'pl1', name:'Home 10M',       dl:'10 Mbps',  ul:'5 Mbps',   burst:'15 Mbps',  price:400,  fup:50,  cycle:30},
+  {id:'pl2', name:'Home 20M',       dl:'20 Mbps',  ul:'10 Mbps',  burst:'30 Mbps',  price:600,  fup:100, cycle:30},
+  {id:'pl3', name:'Home 50M',       dl:'50 Mbps',  ul:'25 Mbps',  burst:'75 Mbps',  price:900,  fup:200, cycle:30},
+  {id:'pl4', name:'Home 100M',      dl:'100 Mbps', ul:'50 Mbps',  burst:'150 Mbps', price:1400, fup:500, cycle:30},
+  {id:'pl5', name:'Business 200M',  dl:'200 Mbps', ul:'100 Mbps', burst:'300 Mbps', price:2500, fup:0,   cycle:30},
+  {id:'pl6', name:'Enterprise 500M',dl:'500 Mbps', ul:'250 Mbps', burst:'600 Mbps', price:5000, fup:0,   cycle:30},
+];
+
+let CUSTOMERS = [
+  {id:uid(), name:'রাহেলা বেগম',   email:'rahela@gmail.com',    phone:'01711-111111', address:'মিরপুর-১০, ঢাকা',    ip:'192.168.1.10', mac:'AA:BB:CC:DD:EE:01', password:'rahela@123', planId:'pl2', status:'active',    joinDate:'2024-01-15', expireDate:addDays(today(),8),  balance:0,    oltId:'olt1', oltPort:'1/1/1', mtId:'mt1', mtUser:'rahela', notes:'Good customer'},
+  {id:uid(), name:'করিম সাহেব',    email:'karim@yahoo.com',     phone:'01811-222222', address:'বনানী, ঢাকা',         ip:'192.168.1.11', mac:'AA:BB:CC:DD:EE:02', password:'karim#456',  planId:'pl3', status:'active',    joinDate:'2024-02-20', expireDate:addDays(today(),3),  balance:900,  oltId:'olt1', oltPort:'1/1/2', mtId:'mt1', mtUser:'karim',  notes:''},
+  {id:uid(), name:'সাকিব হাসান',   email:'sakib@bd.com',        phone:'01911-333333', address:'উত্তরা, ঢাকা',        ip:'192.168.1.12', mac:'AA:BB:CC:DD:EE:03', password:'sakib789',   planId:'pl4', status:'expired',   joinDate:'2023-11-10', expireDate:addDays(today(),-5), balance:2800, oltId:'olt2', oltPort:'2/1/1', mtId:'mt2', mtUser:'sakib',  notes:'৩ মাস বকেয়া'},
+  {id:uid(), name:'নাজমা খাতুন',  email:'najma@gmail.com',     phone:'01611-444444', address:'মোহাম্মদপুর, ঢাকা', ip:'192.168.1.13', mac:'AA:BB:CC:DD:EE:04', password:'najma@bd',   planId:'pl1', status:'active',    joinDate:'2024-05-01', expireDate:addDays(today(),20), balance:0,    oltId:'olt1', oltPort:'1/1/3', mtId:'mt1', mtUser:'najma',  notes:''},
+  {id:uid(), name:'তামিম ইকবাল',  email:'tamim@cricket.bd',    phone:'01511-555555', address:'গুলশান-২, ঢাকা',    ip:'192.168.1.14', mac:'AA:BB:CC:DD:EE:05', password:'tamim$99',   planId:'pl5', status:'suspended', joinDate:'2024-03-12', expireDate:addDays(today(),-2), balance:5000, oltId:'olt2', oltPort:'2/1/2', mtId:'mt2', mtUser:'tamim',  notes:'Manual suspend'},
+  {id:uid(), name:'রফিকুল ইসলাম', email:'rafiq@speednet.bd',   phone:'01322-666666', address:'সাভার, ঢাকা',        ip:'192.168.1.15', mac:'AA:BB:CC:DD:EE:06', password:'rafiq2024',  planId:'pl2', status:'active',    joinDate:'2024-06-01', expireDate:addDays(today(),15), balance:0,    oltId:'olt1', oltPort:'1/1/4', mtId:'mt1', mtUser:'rafiq',  notes:''},
+  {id:uid(), name:'সুমাইয়া আক্তার',email:'sumaiya@gmail.com',  phone:'01955-777777', address:'টঙ্গী, গাজীপুর',     ip:'192.168.1.16', mac:'AA:BB:CC:DD:EE:07', password:'sumaiya#7',  planId:'pl1', status:'active',    joinDate:'2024-07-10', expireDate:addDays(today(),25), balance:0,    oltId:'olt2', oltPort:'2/1/3', mtId:'mt2', mtUser:'sumaiya',notes:''},
+];
+
+let INVOICES = [];
+CUSTOMERS.forEach(c => {
+  const pl = PLANS.find(p => p.id === c.planId);
+  const inv = {
+    id: 'INV-' + uid(),
+    customerId: c.id,
+    customerName: c.name,
+    planName: pl?.name,
+    amount: pl?.price || 0,
+    date: addDays(today(), -30),
+    dueDate: today(),
+    status: c.balance > 0 ? (c.status === 'expired' ? 'overdue' : 'unpaid') : 'paid',
+    method: c.balance === 0 ? 'auto' : null,
+    paidDate: c.balance === 0 ? addDays(today(), -25) : null
+  };
+  INVOICES.push(inv);
+});
+
+let OLT_DEVICES = [
+  {id:'olt1', name:'OLT-Main-01',   brand:'Huawei', model:'MA5608T', ip:'10.0.0.1', port:8443, status:'online', ports:64, usedPorts:4, location:'Server Room A', snmpCommunity:'public'},
+  {id:'olt2', name:'OLT-Branch-02', brand:'ZTE',    model:'C320',    ip:'10.0.0.2', port:8443, status:'online', ports:32, usedPorts:3, location:'Server Room B', snmpCommunity:'public'},
+];
+
+let MIKROTIK_DEVICES = [
+  {id:'mt1', name:'MikroTik-Core-01',   model:'CCR2004-1G-12S+2XS', ip:'10.0.1.1', apiPort:8728, username:'admin', status:'online', users:4, location:'Main Rack'},
+  {id:'mt2', name:'MikroTik-Branch-02', model:'RB4011iGS+RM',       ip:'10.0.1.2', apiPort:8728, username:'admin', status:'online', users:3, location:'Branch Office'},
+];
+
+let SUBNETS = [
+  {id:'sn1', network:'192.168.1.0/24', gateway:'192.168.1.1', dns:'8.8.8.8',   vlan:100, type:'Static'},
+  {id:'sn2', network:'10.10.0.0/22',   gateway:'10.10.0.1',   dns:'8.8.4.4',   vlan:200, type:'DHCP'},
+];
+
+// ══════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════
+const pageNames = {
+  dashboard:'Dashboard', customers:'Customers', billing:'Billing & Invoices',
+  autobill:'Auto Billing Engine', olt:'OLT Devices', mikrotik:'MikroTik Routers',
+  ippool:'IP Pool', plans:'Service Plans', reports:'Reports', settings:'Settings'
+};
+
+document.querySelectorAll('.nav-item').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+    el.classList.add('active');
+    const pg = el.dataset.page;
+    document.getElementById('page-' + pg)?.classList.add('active');
+    document.getElementById('topbar-title').textContent = pageNames[pg] || pg;
+    renderPage(pg);
+  });
+});
+
+function renderPage(pg) {
+  if (pg === 'dashboard') renderDashboard();
+  else if (pg === 'customers') renderCustomers();
+  else if (pg === 'billing') renderBilling();
+  else if (pg === 'autobill') renderAutobill();
+  else if (pg === 'olt') renderOLT();
+  else if (pg === 'mikrotik') renderMikroTik();
+  else if (pg === 'ippool') renderIPPool();
+  else if (pg === 'plans') renderPlans();
+  else if (pg === 'reports') renderReports();
+}
+
+// ══════════════════════════════════════════════════════
+// CLOCK
+// ══════════════════════════════════════════════════════
+function updateClock() {
+  const now = new Date();
+  document.getElementById('topbar-time').textContent = now.toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit', second:'2-digit'}) + ' · ' + now.toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'});
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ══════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════
+function toast(msg, type = 'ok') {
+  const t = document.createElement('div');
+  t.className = 'toast-item toast-' + type;
+  const ic = {ok:'✓', err:'✕', warn:'⚠', info:'ℹ'}[type] || 'ℹ';
+  t.innerHTML = '<span>' + ic + '</span> ' + msg;
+  document.getElementById('toast').appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+// ══════════════════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════════════════
+function openModal(title, body, footer = '', wide = false) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = body;
+  document.getElementById('modal-ft').innerHTML = footer + '<button class="btn btn-ghost" onclick="closeModal()">Cancel</button>';
+  document.getElementById('modal-box').className = wide ? 'modal wide' : 'modal';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+// ══════════════════════════════════════════════════════
+// SIMULATE OLT / MT ACTIONS
+// ══════════════════════════════════════════════════════
+function simulateDisconnect(c) {
+  const olt = OLT_DEVICES.find(d => d.id === c.oltId);
+  const mt = MIKROTIK_DEVICES.find(d => d.id === c.mtId);
+  console.log('[OLT] Disconnect', c.oltPort, 'on', olt?.name);
+  console.log('[MT]  Disable user', c.mtUser, 'on', mt?.name);
+}
+function simulateReconnect(c) {
+  const olt = OLT_DEVICES.find(d => d.id === c.oltId);
+  const mt = MIKROTIK_DEVICES.find(d => d.id === c.mtId);
+  console.log('[OLT] Reconnect', c.oltPort, 'on', olt?.name);
+  console.log('[MT]  Enable user', c.mtUser, 'on', mt?.name);
+}
+
+// ══════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════
+function renderDashboard() {
+  const active = CUSTOMERS.filter(c => c.status === 'active').length;
+  const expired = CUSTOMERS.filter(c => c.status === 'expired').length;
+  const susp = CUSTOMERS.filter(c => c.status === 'suspended').length;
+  const totalRev = INVOICES.filter(i => i.status === 'paid').reduce((s, i) => s + i.amount, 0);
+  const outstanding = INVOICES.filter(i => i.status !== 'paid').reduce((s, i) => s + i.amount, 0);
+  const overdueCnt = INVOICES.filter(i => i.status === 'overdue').length;
+
+  document.getElementById('dash-stats').innerHTML =
+    '<div class="stat" style="--c:var(--cyan)"><div class="stat-label">Total Customers</div><div class="stat-val">' + CUSTOMERS.length + '</div><div class="stat-detail">' + active + ' active · ' + susp + ' suspended</div><div class="stat-icon">◉</div></div>' +
+    '<div class="stat" style="--c:var(--green)"><div class="stat-label">Revenue (Month)</div><div class="stat-val">' + taka(totalRev) + '</div><div class="stat-detail">' + INVOICES.filter(i => i.status === 'paid').length + ' invoices</div><div class="stat-icon">৳</div></div>' +
+    '<div class="stat" style="--c:var(--red)"><div class="stat-label">Outstanding</div><div class="stat-val">' + taka(outstanding) + '</div><div class="stat-detail">' + overdueCnt + ' overdue</div><div class="stat-icon">⚠</div></div>' +
+    '<div class="stat" style="--c:var(--amber)"><div class="stat-label">Expired</div><div class="stat-val">' + expired + '</div><div class="stat-detail">Need renewal</div><div class="stat-icon">⏰</div></div>' +
+    '<div class="stat" style="--c:var(--purple)"><div class="stat-label">Network Devices</div><div class="stat-val">' + (OLT_DEVICES.length + MIKROTIK_DEVICES.length) + '</div><div class="stat-detail">' + OLT_DEVICES.length + ' OLT · ' + MIKROTIK_DEVICES.length + ' MT</div><div class="stat-icon">◈</div></div>';
+
+  // Expiring soon
+  const expSoon = CUSTOMERS.filter(c => c.status === 'active' && daysDiff(c.expireDate, today()) >= 0 && daysDiff(c.expireDate, today()) <= 7);
+  document.getElementById('dash-expiring').innerHTML = expSoon.length ? expSoon.map(c => {
+    const pl = PLANS.find(p => p.id === c.planId);
+    const d = daysDiff(c.expireDate, today());
+    return '<div class="inv-item" style="margin-bottom:6px;padding:10px 14px"><div style="flex:1"><div class="inv-name">' + c.name + '</div><div class="inv-id">' + c.phone + ' · ' + (pl ? pl.name : '') + '</div></div><span class="badge b-expired">' + (d === 0 ? 'Today' : d + ' days') + '</span><button class="btn btn-green btn-sm" onclick="renewCustomer(\'' + c.id + '\')">Renew</button></div>';
+  }).join('') : '<div style="color:var(--text3);font-family:var(--mono);font-size:11px;padding:12px 0">No expiring accounts</div>';
+
+  // Overdue invoices
+  const overdueInv = INVOICES.filter(i => i.status === 'overdue');
+  document.getElementById('dash-overdue').innerHTML = overdueInv.length ? overdueInv.map(inv =>
+    '<div class="inv-item" style="margin-bottom:6px;padding:10px 14px"><div style="flex:1"><div class="inv-name">' + inv.customerName + '</div><div class="inv-id">' + inv.id + ' · Due: ' + fmtDate(inv.dueDate) + '</div></div><div class="inv-amount" style="font-size:16px">' + taka(inv.amount) + '</div><button class="btn btn-green btn-sm" onclick="markPaid(\'' + inv.id + '\')">Paid</button></div>'
+  ).join('') : '<div style="color:var(--text3);font-family:var(--mono);font-size:11px;padding:12px 0">No overdue invoices</div>';
+
+  // Recent customers table
+  document.getElementById('dash-recent-tbl').innerHTML = buildMiniCustTable(CUSTOMERS.slice(0, 5));
+  updateNavBadges();
+}
+
+function buildMiniCustTable(list) {
+  if (!list.length) return '<div style="text-align:center;padding:40px;color:var(--text3);font-family:var(--mono);font-size:12px">No customers</div>';
+  const rows = list.map(c => {
+    const pl = PLANS.find(p => p.id === c.planId);
+    const dexp = daysDiff(c.expireDate, today());
+    const expColor = dexp < 0 ? 'var(--red)' : dexp <= 7 ? 'var(--amber)' : 'var(--text2)';
+    const balColor = c.balance > 0 ? 'var(--red)' : 'var(--green)';
+    const rowClass = c.status === 'expired' ? 'expired-row' : (dexp <= 7 && dexp >= 0 ? 'expire-row' : '');
+    return '<tr class="' + rowClass + '"><td><div class="name-cell"><div class="n">' + c.name + '</div><div class="e">' + c.phone + '</div></div></td>' +
+      '<td><div class="mono" style="color:var(--cyan)">' + c.ip + '</div></td>' +
+      '<td style="font-size:12px">' + (pl ? pl.name : '—') + '</td>' +
+      '<td><div class="mono" style="font-size:11px;color:' + expColor + '">' + fmtDate(c.expireDate) + '</div></td>' +
+      '<td class="mono" style="color:' + balColor + ';font-weight:700">' + taka(c.balance) + '</td>' +
+      '<td><span class="badge b-' + c.status + '">' + c.status + '</span></td>' +
+      '<td><button class="btn btn-ghost btn-xs" onclick="viewCustomer(\'' + c.id + '\')">View</button></td></tr>';
+  }).join('');
+  return '<table><thead><tr><th>Customer</th><th>IP</th><th>Plan</th><th>Expires</th><th>Balance</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>';
+}
+
+function updateNavBadges() {
+  const exp = CUSTOMERS.filter(c => c.status === 'expired').length;
+  const unpd = INVOICES.filter(i => i.status !== 'paid').length;
+  const nb1 = document.getElementById('nb-expired');
+  const nb2 = document.getElementById('nb-unpaid');
+  if (exp > 0) { nb1.textContent = exp; nb1.style.display = ''; } else nb1.style.display = 'none';
+  if (unpd > 0) { nb2.textContent = unpd; nb2.style.display = ''; } else nb2.style.display = 'none';
+  const ta = document.getElementById('topbar-alerts');
+  ta.innerHTML = '';
+  if (exp > 0) ta.innerHTML += '<div class="alert-chip danger">⛔ ' + exp + ' Expired</div>';
+  if (unpd > 0) ta.innerHTML += '<div class="alert-chip warn">⚠ ' + unpd + ' Unpaid</div>';
+  ta.innerHTML += '<div class="alert-chip ok">✓ ' + OLT_DEVICES.filter(d => d.status === 'online').length + ' OLT Online</div>';
+}
+
+// ══════════════════════════════════════════════════════
+// CUSTOMERS
+// ══════════════════════════════════════════════════════
+function renderCustomers() {
+  const pf = document.getElementById('cust-plan-filter');
+  pf.innerHTML = '<option value="">All Plans</option>' + PLANS.map(p => '<option value="' + p.id + '">' + p.name + '</option>').join('');
+  filterCustomers();
+  document.getElementById('cust-search').oninput = filterCustomers;
+  document.getElementById('cust-filter').onchange = filterCustomers;
+  document.getElementById('cust-plan-filter').onchange = filterCustomers;
+}
+
+function filterCustomers() {
+  const q = (document.getElementById('cust-search')?.value || '').toLowerCase();
+  const st = document.getElementById('cust-filter')?.value || '';
+  const pl = document.getElementById('cust-plan-filter')?.value || '';
+  const list = CUSTOMERS.filter(c =>
+    (!q || c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q) || c.phone.includes(q) || c.ip.includes(q)) &&
+    (!st || c.status === st) &&
+    (!pl || c.planId === pl)
+  );
+  const tb = document.getElementById('cust-tbody');
+  if (!tb) return;
+  tb.innerHTML = list.map(c => {
+    const pl2 = PLANS.find(p => p.id === c.planId);
+    const olt = OLT_DEVICES.find(d => d.id === c.oltId);
+    const mt = MIKROTIK_DEVICES.find(d => d.id === c.mtId);
+    const dexp = daysDiff(c.expireDate, today());
+    const expColor = dexp < 0 ? 'var(--red)' : dexp <= 7 ? 'var(--amber)' : 'var(--text2)';
+    const balColor = c.balance > 0 ? 'var(--red)' : 'var(--green)';
+    const rowClass = c.status === 'expired' ? 'expired-row' : (dexp <= 7 && dexp >= 0 ? 'expire-row' : '');
+    const dexpLabel = dexp < 0 ? Math.abs(dexp) + ' days ago' : dexp === 0 ? 'Today' : dexp + ' days left';
+    return '<tr class="' + rowClass + '">' +
+      '<td><div class="name-cell"><div class="n">' + c.name + '</div><div class="e">' + c.email + ' · ' + c.phone + '</div></div></td>' +
+      '<td><div class="mono" style="color:var(--cyan)">' + c.ip + '</div><div class="mono" style="font-size:10px;color:var(--text3)">' + c.mac + '</div></td>' +
+      '<td style="font-size:12px">' + (pl2 ? pl2.name : '—') + '</td>' +
+      '<td><div class="mono" style="font-size:11px;color:' + expColor + '">' + fmtDate(c.expireDate) + '</div><div style="font-family:var(--mono);font-size:9px;color:var(--text3)">' + dexpLabel + '</div></td>' +
+      '<td class="mono" style="color:' + balColor + ';font-weight:700">' + taka(c.balance) + '</td>' +
+      '<td><div style="font-family:var(--mono);font-size:10px;color:var(--text3)">' + (olt ? olt.name : '—') + (c.oltPort ? ' · ' + c.oltPort : '') + '</div><div style="font-family:var(--mono);font-size:10px;color:var(--purple)">' + (mt ? mt.name : '—') + ' · ' + (c.mtUser || '') + '</div></td>' +
+      '<td><span class="badge b-' + c.status + '">' + c.status + '</span></td>' +
+      '<td><div style="display:flex;gap:4px;flex-wrap:wrap">' +
+        '<button class="btn btn-ghost btn-xs" onclick="viewCustomer(\'' + c.id + '\')">View</button>' +
+        '<button class="btn btn-ghost btn-xs" onclick="editCustomer(\'' + c.id + '\')">Edit</button>' +
+        (c.status === 'active' ? '<button class="btn btn-xs" style="background:rgba(255,171,0,.15);color:var(--amber);border:none" onclick="suspendCustomer(\'' + c.id + '\')">Suspend</button>' : '') +
+        (c.status !== 'active' ? '<button class="btn btn-xs" style="background:rgba(0,230,118,.15);color:var(--green);border:none" onclick="activateCustomer(\'' + c.id + '\')">Activate</button>' : '') +
+        '<button class="btn btn-green btn-xs" onclick="renewCustomer(\'' + c.id + '\')">Renew</button>' +
+        '<button class="btn btn-red btn-xs" onclick="confirmDelete(\'' + c.id + '\')">✕</button>' +
+      '</div></td></tr>';
+  }).join('');
+}
+
+function openAddCustomer() {
+  openModal('Add New Customer', custForm(null), '<button class="btn btn-cyan" onclick="saveCustomer(null)">＋ Add Customer</button>');
+}
+function editCustomer(id) {
+  const c = CUSTOMERS.find(x => x.id === id);
+  openModal('Edit Customer', custForm(c), '<button class="btn btn-cyan" onclick="saveCustomer(\'' + id + '\')">💾 Save Changes</button><button class="btn btn-red" style="margin-right:auto" onclick="confirmDelete(\'' + id + '\');closeModal()">🗑 Delete</button>');
+}
+
+function custForm(c) {
+  const planOpts = PLANS.map(p => '<option value="' + p.id + '" ' + (c && c.planId === p.id ? 'selected' : '') + '>' + p.name + ' — ' + taka(p.price) + '/mo</option>').join('');
+  const oltOpts = OLT_DEVICES.map(d => '<option value="' + d.id + '" ' + (c && c.oltId === d.id ? 'selected' : '') + '>' + d.name + ' (' + d.ip + ')</option>').join('');
+  const mtOpts = MIKROTIK_DEVICES.map(d => '<option value="' + d.id + '" ' + (c && c.mtId === d.id ? 'selected' : '') + '>' + d.name + ' (' + d.ip + ')</option>').join('');
+  const statuses = ['active','suspended','expired','pending'];
+  return '<div class="form-row">' +
+    '<div class="fg"><label>Full Name</label><input id="cf-name" value="' + (c ? c.name : '') + '" placeholder="Customer name"></div>' +
+    '<div class="fg"><label>Phone</label><input id="cf-phone" value="' + (c ? c.phone : '') + '" placeholder="01xxx-xxxxxx"></div></div>' +
+    '<div class="form-row">' +
+    '<div class="fg"><label>Email</label><input id="cf-email" value="' + (c ? c.email : '') + '" placeholder="email@example.com"></div>' +
+    '<div class="fg"><label>Status</label><select id="cf-status">' + statuses.map(s => '<option ' + (c && c.status === s ? 'selected' : '') + '>' + s + '</option>').join('') + '</select></div></div>' +
+    '<div class="fg"><label>Address</label><input id="cf-address" value="' + (c ? c.address : '') + '" placeholder="Full address"></div>' +
+    '<div class="form-row">' +
+    '<div class="fg"><label>IP Address</label><input id="cf-ip" value="' + (c ? c.ip : '') + '" placeholder="192.168.1.xx" style="font-family:var(--mono)"></div>' +
+    '<div class="fg"><label>MAC Address</label><input id="cf-mac" value="' + (c ? c.mac : '') + '" placeholder="AA:BB:CC:DD:EE:FF" style="font-family:var(--mono)"></div></div>' +
+    '<div class="form-row">' +
+    '<div class="fg"><label>Portal Password</label><input id="cf-pass" value="' + (c ? c.password : '') + '" placeholder="Set password" style="font-family:var(--mono)"></div>' +
+    '<div class="fg"><label>Expire Date</label><input id="cf-expire" type="date" value="' + (c ? c.expireDate : addDays(today(), 30)) + '"></div></div>' +
+    '<div class="fg"><label>Service Plan</label><select id="cf-plan">' + planOpts + '</select></div>' +
+    '<div class="sec-hdr" style="margin-top:10px">Network Assignment</div>' +
+    '<div class="form-row3">' +
+    '<div class="fg"><label>OLT Device</label><select id="cf-olt">' + oltOpts + '</select></div>' +
+    '<div class="fg"><label>OLT Port</label><input id="cf-oltport" value="' + (c ? c.oltPort : '') + '" placeholder="1/1/1" style="font-family:var(--mono)"></div>' +
+    '<div class="fg"><label>VLAN</label><input id="cf-vlan" value="' + (c ? (c.vlan || 100) : 100) + '" type="number" style="font-family:var(--mono)"></div></div>' +
+    '<div class="form-row3">' +
+    '<div class="fg"><label>MikroTik Device</label><select id="cf-mt">' + mtOpts + '</select></div>' +
+    '<div class="fg"><label>PPPoE/DHCP User</label><input id="cf-mtuser" value="' + (c ? c.mtUser : '') + '" placeholder="username" style="font-family:var(--mono)"></div>' +
+    '<div class="fg"><label>Balance (৳)</label><input id="cf-bal" value="' + (c ? c.balance : 0) + '" type="number"></div></div>' +
+    '<div class="fg"><label>Notes</label><textarea id="cf-notes">' + (c ? c.notes : '') + '</textarea></div>';
+}
+
+function saveCustomer(id) {
+  const data = {
+    name: getV('cf-name'), phone: getV('cf-phone'), email: getV('cf-email'),
+    address: getV('cf-address'), ip: getV('cf-ip'), mac: getV('cf-mac'),
+    password: getV('cf-pass'), expireDate: getV('cf-expire'), planId: getV('cf-plan'),
+    status: getV('cf-status'), oltId: getV('cf-olt'), oltPort: getV('cf-oltport'),
+    vlan: getV('cf-vlan'), mtId: getV('cf-mt'), mtUser: getV('cf-mtuser'),
+    balance: parseFloat(getV('cf-bal') || 0), notes: getV('cf-notes')
+  };
+  if (!data.name || !data.ip) { toast('Name and IP required', 'err'); return; }
+  if (id) {
+    Object.assign(CUSTOMERS.find(c => c.id === id), data);
+    toast('Customer updated', 'ok');
+  } else {
+    CUSTOMERS.push({...data, id: uid(), joinDate: today()});
+    toast('Customer added', 'ok');
+  }
+  closeModal();
+  filterCustomers();
+  updateNavBadges();
+}
+
+function viewCustomer(id) {
+  const c = CUSTOMERS.find(x => x.id === id);
+  const pl = PLANS.find(p => p.id === c.planId);
+  const olt = OLT_DEVICES.find(d => d.id === c.oltId);
+  const mt = MIKROTIK_DEVICES.find(d => d.id === c.mtId);
+  const invs = INVOICES.filter(i => i.customerId === c.id);
+  const dexp = daysDiff(c.expireDate, today());
+  const expColor = dexp < 0 ? 'var(--red)' : dexp <= 7 ? 'var(--amber)' : 'var(--text)';
+  const dexpLabel = dexp < 0 ? Math.abs(dexp) + ' days ago' : dexp === 0 ? 'Today' : dexp + ' days left';
+  const balColor = c.balance > 0 ? 'var(--red)' : 'var(--green)';
+
+  openModal('Customer Details',
+    '<div class="cust-hdr">' +
+      '<div class="cust-avatar">' + c.name[0] + '</div>' +
+      '<div style="flex:1"><div style="font-family:var(--head);font-size:20px;font-weight:700;color:#fff">' + c.name + '</div>' +
+      '<div style="font-family:var(--mono);font-size:11px;color:var(--text3)">' + c.email + ' · ' + c.phone + '</div>' +
+      '<div style="margin-top:5px;display:flex;gap:6px"><span class="badge b-' + c.status + '">' + c.status + '</span>' +
+      '<span class="badge" style="background:rgba(0,229,255,.1);color:var(--cyan)">' + (pl ? pl.name : 'No plan') + '</span></div></div>' +
+      '<div style="text-align:right"><div style="font-family:var(--mono);font-size:10px;color:var(--text3)">Balance</div>' +
+      '<div style="font-family:var(--head);font-size:26px;font-weight:700;color:' + balColor + '">' + taka(c.balance) + '</div></div></div>' +
+    '<div class="detail-grid">' +
+      '<div class="detail-item"><label>Address</label><div class="val">' + (c.address || '—') + '</div></div>' +
+      '<div class="detail-item"><label>Join Date</label><div class="val">' + fmtDate(c.joinDate) + '</div></div>' +
+      '<div class="detail-item"><label>IP Address</label><div class="val c">' + c.ip + '</div></div>' +
+      '<div class="detail-item"><label>MAC Address</label><div class="val c">' + c.mac + '</div></div>' +
+      '<div class="detail-item"><label>Portal Password</label><div class="val" style="font-family:var(--mono)" id="pw-disp">••••••••</div>' +
+        '<button class="btn btn-ghost btn-xs" onclick="togglePw(\'' + c.password + '\')" style="margin-top:4px">Show</button></div>' +
+      '<div class="detail-item"><label>Expire Date</label><div class="val" style="color:' + expColor + '">' + fmtDate(c.expireDate) + ' (' + dexpLabel + ')</div></div>' +
+      '<div class="detail-item"><label>OLT / Port</label><div class="val c">' + (olt ? olt.name : '—') + ' · ' + (c.oltPort || '—') + '</div></div>' +
+      '<div class="detail-item"><label>MikroTik / User</label><div class="val c">' + (mt ? mt.name : '—') + ' · ' + (c.mtUser || '—') + '</div></div>' +
+      '<div class="detail-item"><label>Plan Price</label><div class="val" style="color:var(--cyan)">' + taka(pl ? pl.price : 0) + '/month</div></div>' +
+      '<div class="detail-item"><label>Speed</label><div class="val">' + (pl ? pl.dl : '—') + ' ↓ / ' + (pl ? pl.ul : '—') + ' ↑</div></div>' +
+    '</div>' +
+    (c.notes ? '<div class="sec-hdr">Notes</div><div style="font-size:12px;color:var(--text2)">' + c.notes + '</div>' : '') +
+    '<div class="sec-hdr">Invoice History (' + invs.length + ')</div>' +
+    (invs.length ? invs.slice(0, 4).map(i =>
+      '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px">' +
+      '<div><div style="font-family:var(--mono);font-size:10px;color:var(--text3)">' + i.id + '</div>' +
+      '<div style="font-weight:600">' + (i.planName || '—') + ' · ' + fmtDate(i.date) + '</div></div>' +
+      '<div style="display:flex;gap:8px;align-items:center"><span class="badge b-' + i.status + '">' + i.status + '</span>' +
+      '<span style="font-family:var(--mono);font-weight:700;color:var(--cyan)">' + taka(i.amount) + '</span></div></div>'
+    ).join('') : '<div style="color:var(--text3);font-family:var(--mono);font-size:11px">No invoices</div>'),
+    '<button class="btn btn-cyan" onclick="editCustomer(\'' + c.id + '\');closeModal()">Edit</button>' +
+    '<button class="btn btn-green" onclick="renewCustomer(\'' + c.id + '\')">Renew</button>'
+  );
+}
+
+function togglePw(pw) {
+  const el = document.getElementById('pw-disp');
+  if (el) el.textContent = el.textContent === '••••••••' ? pw : '••••••••';
+}
+
+function suspendCustomer(id) {
+  const c = CUSTOMERS.find(x => x.id === id);
+  c.status = 'suspended';
+  simulateDisconnect(c);
+  toast(c.name + ' suspended + disconnected', 'warn');
+  filterCustomers(); updateNavBadges();
+}
+
+function activateCustomer(id) {
+  const c = CUSTOMERS.find(x => x.id === id);
+  c.status = 'active';
+  simulateReconnect(c);
+  toast(c.name + ' activated + reconnected', 'ok');
+  filterCustomers(); updateNavBadges();
+}
+
+function confirmDelete(id) {
+  const c = CUSTOMERS.find(x => x.id === id);
+  openModal('⚠ Delete Customer',
+    '<p style="color:var(--text2);font-size:13px;line-height:1.7">Are you sure you want to permanently delete <strong style="color:#fff">' + c.name + '</strong>? All invoices will also be removed.</p>',
+    '<button class="btn btn-red" onclick="deleteCustomer(\'' + id + '\')">🗑 Delete</button>'
+  );
+}
+
+function deleteCustomer(id) {
+  CUSTOMERS = CUSTOMERS.filter(c => c.id !== id);
+  INVOICES = INVOICES.filter(i => i.customerId !== id);
+  closeModal(); filterCustomers(); updateNavBadges();
+  toast('Customer deleted', 'err');
+}
+
+function renewCustomer(id) {
+  const c = CUSTOMERS.find(x => x.id === id);
+  const pl = PLANS.find(p => p.id === c.planId);
+  const base = c.status === 'expired' ? today() : c.expireDate;
+  const newExp = addDays(base, pl ? pl.cycle : 30);
+  c.expireDate = newExp;
+  c.status = 'active';
+  const inv = {
+    id: 'INV-' + uid(), customerId: c.id, customerName: c.name,
+    planName: pl ? pl.name : '', amount: pl ? pl.price : 0,
+    date: today(), dueDate: addDays(today(), 7), status: 'unpaid', method: 'manual'
+  };
+  INVOICES.push(inv);
+  simulateReconnect(c);
+  toast(c.name + ' renewed until ' + fmtDate(newExp), 'ok');
+  filterCustomers(); updateNavBadges(); closeModal();
+}
+
+function checkExpirations() {
+  let cnt = 0;
+  CUSTOMERS.forEach(c => {
+    if (c.status === 'active' && daysDiff(c.expireDate, today()) < 0) {
+      c.status = 'expired'; simulateDisconnect(c); cnt++;
+    }
+  });
+  toast(cnt > 0 ? cnt + ' accounts expired & disconnected' : 'All accounts up to date', 'ok');
+  filterCustomers(); updateNavBadges();
+}
+
+// ══════════════════════════════════════════════════════
+// BILLING
+// ══════════════════════════════════════════════════════
+function renderBilling() {
+  filterBilling();
+  document.getElementById('bill-search').oninput = filterBilling;
+  document.getElementById('bill-filter').onchange = filterBilling;
+}
+
+function filterBilling() {
+  const q = (document.getElementById('bill-search')?.value || '').toLowerCase();
+  const st = document.getElementById('bill-filter')?.value || '';
+  const list = INVOICES.filter(i =>
+    (!q || i.customerName.toLowerCase().includes(q) || i.id.toLowerCase().includes(q)) &&
+    (!st || i.status === st)
+  ).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  document.getElementById('invoice-list').innerHTML = list.length ? list.map(inv =>
+    '<div class="inv-item">' +
+    '<div style="flex:1"><div class="inv-id">' + inv.id + ' · Generated: ' + fmtDate(inv.date) + ' · Due: ' + fmtDate(inv.dueDate) + '</div>' +
+    '<div class="inv-name">' + inv.customerName + '</div>' +
+    '<div class="inv-detail">' + (inv.planName || '—') + (inv.method ? ' · Method: ' + inv.method : '') + (inv.paidDate ? ' · Paid: ' + fmtDate(inv.paidDate) : '') + '</div></div>' +
+    '<span class="badge b-' + inv.status + '">' + inv.status + '</span>' +
+    '<div class="inv-amount">' + taka(inv.amount) + '</div>' +
+    '<div style="display:flex;gap:6px">' +
+      (inv.status !== 'paid' ? '<button class="btn btn-green btn-sm" onclick="markPaid(\'' + inv.id + '\')">✓ Paid</button>' : '') +
+      '<button class="btn btn-ghost btn-sm" onclick="printInvoice(\'' + inv.id + '\')">🖨</button>' +
+      '<button class="btn btn-red btn-xs" onclick="deleteInvoice(\'' + inv.id + '\')">✕</button>' +
+    '</div></div>'
+  ).join('') : '<div style="text-align:center;padding:50px;color:var(--text3);font-family:var(--mono)">No invoices found</div>';
+}
+
+function markPaid(id) {
+  const inv = INVOICES.find(i => i.id === id);
+  if (!inv) return;
+  inv.status = 'paid'; inv.paidDate = today();
+  const c = CUSTOMERS.find(x => x.id === inv.customerId);
+  if (c) c.balance = Math.max(0, c.balance - inv.amount);
+  toast('Invoice marked as paid', 'ok');
+  filterBilling(); updateNavBadges();
+}
+
+function deleteInvoice(id) {
+  INVOICES = INVOICES.filter(i => i.id !== id);
+  filterBilling(); updateNavBadges();
+  toast('Invoice deleted', 'warn');
+}
+
+function openNewInvoice() {
+  const cOpts = CUSTOMERS.map(c => '<option value="' + c.id + '">' + c.name + ' (' + c.phone + ')</option>').join('');
+  const pOpts = PLANS.map(p => '<option value="' + p.id + '">' + p.name + ' — ' + taka(p.price) + '</option>').join('');
+  openModal('New Invoice',
+    '<div class="fg"><label>Customer</label><select id="ni-cust">' + cOpts + '</select></div>' +
+    '<div class="fg"><label>Plan / Service</label><select id="ni-plan">' + pOpts + '</select></div>' +
+    '<div class="form-row">' +
+    '<div class="fg"><label>Invoice Date</label><input type="date" id="ni-date" value="' + today() + '"></div>' +
+    '<div class="fg"><label>Due Date</label><input type="date" id="ni-due" value="' + addDays(today(), 7) + '"></div></div>' +
+    '<div class="fg"><label>Custom Amount (৳) — 0 for plan default</label><input type="number" id="ni-amt" value="0"></div>' +
+    '<div class="fg"><label>Notes</label><textarea id="ni-note" placeholder="Optional note..."></textarea></div>',
+    '<button class="btn btn-cyan" onclick="createInvoice()">＋ Create Invoice</button>'
+  );
+}
+
+function createInvoice() {
+  const cId = getV('ni-cust');
+  const pId = getV('ni-plan');
+  const pl = PLANS.find(p => p.id === pId);
+  const c = CUSTOMERS.find(x => x.id === cId);
+  const customAmt = parseFloat(getV('ni-amt') || 0);
+  const amt = customAmt > 0 ? customAmt : (pl ? pl.price : 0);
+  const inv = {
+    id: 'INV-' + uid(), customerId: cId, customerName: c ? c.name : '',
+    planName: pl ? pl.name : '', amount: amt,
+    date: getV('ni-date'), dueDate: getV('ni-due'),
+    status: 'unpaid', method: 'manual', note: getV('ni-note')
+  };
+  INVOICES.push(inv);
+  if (c) c.balance = (c.balance || 0) + amt;
+  closeModal(); filterBilling(); updateNavBadges();
+  toast('Invoice created', 'ok');
+}
+
+function exportInvoices() {
+  const rows = [['ID','Customer','Plan','Amount','Date','Due Date','Status','Method','Paid Date']];
+  INVOICES.forEach(i => rows.push([i.id, i.customerName, i.planName, i.amount, i.date, i.dueDate, i.status, i.method || '', i.paidDate || '']));
+  const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'invoices-' + today() + '.csv';
+  a.click();
+  toast('CSV exported', 'ok');
+}
+
+function printInvoice(id) {
+  const inv = INVOICES.find(i => i.id === id);
+  const c = CUSTOMERS.find(x => x.id === inv.customerId);
+  const pl = PLANS.find(p => p.name === inv.planName);
+  const isp = document.getElementById('s-isp-name')?.value || 'SpeedNet Bangladesh';
+  const addr = document.getElementById('s-address')?.value || 'Dhaka, Bangladesh';
+  const phone = document.getElementById('s-phone')?.value || '+880 1700-000000';
+  const email = document.getElementById('s-email')?.value || 'billing@speednet.com.bd';
+  const w = window.open('', '_blank', 'width=700,height=700');
+  w.document.write('<!DOCTYPE html><html><head><title>' + inv.id + '</title><style>' +
+    'body{font-family:Arial,sans-serif;padding:40px;color:#111;max-width:620px;margin:auto}' +
+    'h1{color:#0066cc;font-size:22px;border-bottom:2px solid #0066cc;padding-bottom:10px;margin-bottom:6px}' +
+    '.sub{color:#888;font-size:12px;margin-bottom:20px}' +
+    '.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eee;font-size:13px}' +
+    '.label{color:#666}.total{font-size:20px;font-weight:bold;color:#0066cc}' +
+    '.badge{background:#e8f5e9;color:#2e7d32;padding:3px 12px;border-radius:12px;font-size:12px}' +
+    '.badge.ov{background:#fff3e0;color:#e65100}' +
+    'h3{margin:20px 0 8px;font-size:13px;color:#888;text-transform:uppercase;letter-spacing:1px}' +
+    '@media print{button{display:none}}' +
+    '</style></head><body>' +
+    '<h1>🌐 ' + isp + '</h1>' +
+    '<div class="sub">' + addr + ' · ' + email + ' · ' + phone + '</div>' +
+    '<h3>Invoice Details</h3>' +
+    '<div class="row"><span class="label">Invoice ID</span><strong>' + inv.id + '</strong></div>' +
+    '<div class="row"><span class="label">Customer</span>' + inv.customerName + '</div>' +
+    '<div class="row"><span class="label">Phone</span>' + (c ? c.phone : '—') + '</div>' +
+    '<div class="row"><span class="label">Address</span>' + (c ? c.address : '—') + '</div>' +
+    '<div class="row"><span class="label">Service Plan</span>' + (inv.planName || '—') + '</div>' +
+    (pl ? '<div class="row"><span class="label">Speed</span>' + pl.dl + ' ↓ / ' + pl.ul + ' ↑</div>' : '') +
+    '<div class="row"><span class="label">Invoice Date</span>' + fmtDate(inv.date) + '</div>' +
+    '<div class="row"><span class="label">Due Date</span>' + fmtDate(inv.dueDate) + '</div>' +
+    '<div class="row"><span class="label">Status</span><span class="badge ' + (inv.status === 'overdue' ? 'ov' : '') + '">' + inv.status.toUpperCase() + '</span></div>' +
+    (inv.paidDate ? '<div class="row"><span class="label">Paid On</span>' + fmtDate(inv.paidDate) + '</div>' : '') +
+    '<div class="row" style="margin-top:10px"><span class="label total">Total Amount</span><span class="total">' + taka(inv.amount) + '</span></div>' +
+    '<p style="margin-top:30px;font-size:11px;color:#aaa;text-align:center">Thank you for using ' + isp + ' — Powered by NetAdmin Pro</p>' +
+    '<div style="margin-top:16px;text-align:center"><button onclick="window.print()" style="padding:10px 24px;background:#0066cc;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:14px">🖨 Print</button></div>' +
+    '</body></html>');
+  w.document.close();
+}
+
+// ══════════════════════════════════════════════════════
+// AUTO BILLING
+// ══════════════════════════════════════════════════════
+function renderAutobill() {
+  // Scheduled tasks
+  const tasks = [
+    {name:'Daily Expiry Check', time:'00:01', status:'active'},
+    {name:'Auto Invoice Generation', time:'01:00', status:'active'},
+    {name:'SMS Reminders (3 days before)', time:'09:00', status:'active'},
+    {name:'Late Fee Application', time:'00:05', status:'active'},
+  ];
+  document.getElementById('sched-list').innerHTML = tasks.map(t =>
+    '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">' +
+    '<div><div style="font-size:12px;font-weight:600">' + t.name + '</div>' +
+    '<div style="font-family:var(--mono);font-size:10px;color:var(--text3)">Daily at ' + t.time + '</div></div>' +
+    '<span class="badge b-active">' + t.status + '</span></div>'
+  ).join('');
+
+  // Upcoming bills
+  const upcoming = CUSTOMERS.filter(c => c.status === 'active').slice(0, 6).map(c => {
+    const pl = PLANS.find(p => p.id === c.planId);
+    return '<tr><td><div class="name-cell"><div class="n" style="font-size:13px">' + c.name + '</div></div></td>' +
+      '<td style="font-size:12px">' + (pl ? pl.name : '—') + '</td>' +
+      '<td class="mono" style="color:var(--cyan)">' + taka(pl ? pl.price : 0) + '</td>' +
+      '<td class="mono" style="font-size:11px">' + fmtDate(c.expireDate) + '</td></tr>';
+  }).join('');
+  const tb = document.getElementById('upcoming-tbody');
+  if (tb) tb.innerHTML = upcoming || '<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:20px">No upcoming bills</td></tr>';
+}
+
+function addBillingLog(msg, type = 'info') {
+  const log = document.getElementById('bill-log');
+  if (!log) return;
+  const d = new Date().toLocaleTimeString();
+  log.innerHTML += '<div class="log-' + type + '">[' + d + '] ' + msg + '</div>';
+  log.scrollTop = log.scrollHeight;
+}
+
+function runAutoBilling() {
+  const btn = document.getElementById('run-btn');
+  if (btn) btn.disabled = true;
+  const prog = document.getElementById('bill-prog');
+  const status = document.getElementById('bill-status');
+  let p = 0;
+  addBillingLog('Starting auto billing run...', 'info');
+  const interval = setInterval(() => {
+    p += 10;
+    if (prog) prog.style.width = p + '%';
+    if (status) status.textContent = 'Processing... ' + p + '%';
+    if (p === 30) addBillingLog('Checking expiry dates for ' + CUSTOMERS.length + ' customers...', 'info');
+    if (p === 60) {
+      let cnt = 0;
+      CUSTOMERS.forEach(c => {
+        if (c.status === 'active' && daysDiff(c.expireDate, today()) < 0) {
+          c.status = 'expired'; simulateDisconnect(c); cnt++;
+        }
+      });
+      if (cnt > 0) addBillingLog(cnt + ' accounts expired and disconnected', 'warn');
+      else addBillingLog('All active accounts are current', 'ok');
+    }
+    if (p === 90) {
+      const active = CUSTOMERS.filter(c => c.status === 'active');
+      addBillingLog('Generating invoices for ' + active.length + ' active customers...', 'info');
+    }
+    if (p >= 100) {
+      clearInterval(interval);
+      if (prog) prog.style.width = '100%';
+      if (status) status.textContent = 'Billing run complete';
+      addBillingLog('Auto billing run complete ✓', 'ok');
+      if (btn) btn.disabled = false;
+      updateNavBadges();
+      toast('Auto billing run complete', 'ok');
+    }
+  }, 300);
+}
+
+function runDisconnect() {
+  let cnt = 0;
+  CUSTOMERS.forEach(c => {
+    if (c.status === 'expired' || c.status === 'suspended') {
+      simulateDisconnect(c); cnt++;
+    }
+  });
+  addBillingLog('Disconnected ' + cnt + ' expired/suspended accounts', 'warn');
+  toast('Disconnected ' + cnt + ' accounts', 'warn');
+}
+
+function runReconnect() {
+  let cnt = 0;
+  CUSTOMERS.forEach(c => {
+    const unpaidInvs = INVOICES.filter(i => i.customerId === c.id && i.status === 'paid');
+    if (c.status !== 'active' && unpaidInvs.length > 0 && c.balance <= 0) {
+      c.status = 'active'; simulateReconnect(c); cnt++;
+    }
+  });
+  addBillingLog('Reconnected ' + cnt + ' paid accounts', 'ok');
+  toast('Reconnected ' + cnt + ' accounts', 'ok');
+}
+
+// ══════════════════════════════════════════════════════
+// OLT DEVICES
+// ══════════════════════════════════════════════════════
+function renderOLT() {
+  document.getElementById('olt-cards').innerHTML = OLT_DEVICES.map(d =>
+    '<div class="device-card">' +
+    '<div class="device-icon olt">📡</div>' +
+    '<div class="device-info">' +
+    '<div class="device-name">' + d.name + '</div>' +
+    '<div class="device-meta">' +
+      d.brand + ' ' + d.model + '<br>' +
+      'IP: ' + d.ip + ':' + d.port + '<br>' +
+      'Ports: ' + d.usedPorts + '/' + d.ports + ' used<br>' +
+      'Location: ' + d.location +
+    '</div>' +
+    '<div class="device-actions">' +
+      '<span class="badge b-' + d.status + '">' + d.status + '</span>' +
+      '<button class="btn btn-ghost btn-xs" onclick="pingDevice(\'' + d.id + '\',\'olt\')">Ping</button>' +
+      '<button class="btn btn-ghost btn-xs" onclick="editOLT(\'' + d.id + '\')">Edit</button>' +
+    '</div></div></div>'
+  ).join('');
+
+  const rows = CUSTOMERS.filter(c => c.oltId).map(c => {
+    const olt = OLT_DEVICES.find(d => d.id === c.oltId);
+    const signal = (-17 - Math.random() * 10).toFixed(1);
+    const sigColor = parseFloat(signal) > -25 ? 'var(--green)' : parseFloat(signal) > -28 ? 'var(--amber)' : 'var(--red)';
+    return '<tr><td style="font-family:var(--mono);font-size:11px">' + (olt ? olt.name : '—') + '</td>' +
+      '<td style="font-family:var(--mono);font-size:11px;color:var(--purple)">' + (c.oltPort || '—') + '</td>' +
+      '<td><div class="name-cell"><div class="n" style="font-size:13px">' + c.name + '</div><div class="e">' + c.ip + '</div></div></td>' +
+      '<td style="font-family:var(--mono);font-size:11px">' + (c.vlan || 100) + '</td>' +
+      '<td style="font-family:var(--mono);font-size:11px;color:' + sigColor + '">' + signal + ' dBm</td>' +
+      '<td><span class="badge b-' + (c.status === 'active' ? 'online' : 'offline') + '">' + (c.status === 'active' ? 'online' : 'offline') + '</span></td>' +
+      '<td><div style="display:flex;gap:4px">' +
+        '<button class="btn btn-ghost btn-xs" onclick="toast(\'OLT port ' + c.oltPort + ' reset\',\'ok\')">Reset</button>' +
+        (c.status === 'active' ? '<button class="btn btn-red btn-xs" onclick="suspendCustomer(\'' + c.id + '\');renderOLT()">Disconnect</button>' :
+          '<button class="btn btn-green btn-xs" onclick="activateCustomer(\'' + c.id + '\');renderOLT()">Connect</button>') +
+      '</div></td></tr>';
+  }).join('');
+  const tb = document.getElementById('olt-port-tbody');
+  if (tb) tb.innerHTML = rows || '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text3)">No port assignments</td></tr>';
+}
+
+function openAddOLT() {
+  openModal('Add OLT Device',
+    '<div class="form-row"><div class="fg"><label>Device Name</label><input id="od-name" placeholder="OLT-Main-01"></div><div class="fg"><label>Brand</label><select id="od-brand"><option>Huawei</option><option>ZTE</option><option>FiberHome</option><option>Nokia</option></select></div></div>' +
+    '<div class="form-row"><div class="fg"><label>Model</label><input id="od-model" placeholder="MA5608T"></div><div class="fg"><label>Total Ports</label><input id="od-ports" type="number" value="64"></div></div>' +
+    '<div class="form-row"><div class="fg"><label>IP Address</label><input id="od-ip" placeholder="10.0.0.x" style="font-family:var(--mono)"></div><div class="fg"><label>Port</label><input id="od-port" value="8443" type="number"></div></div>' +
+    '<div class="form-row"><div class="fg"><label>Location</label><input id="od-loc" placeholder="Server Room A"></div><div class="fg"><label>SNMP Community</label><input id="od-snmp" value="public"></div></div>',
+    '<button class="btn btn-cyan" onclick="saveOLT()">＋ Add OLT</button>'
+  );
+}
+
+function saveOLT() {
+  const d = { id: 'olt' + uid(), name: getV('od-name'), brand: getV('od-brand'), model: getV('od-model'), ip: getV('od-ip'), port: parseInt(getV('od-port') || 8443), status: 'online', ports: parseInt(getV('od-ports') || 64), usedPorts: 0, location: getV('od-loc'), snmpCommunity: getV('od-snmp') };
+  if (!d.name || !d.ip) { toast('Name and IP required', 'err'); return; }
+  OLT_DEVICES.push(d); closeModal(); renderOLT(); toast('OLT device added', 'ok');
+}
+
+function editOLT(id) {
+  const d = OLT_DEVICES.find(x => x.id === id);
+  openModal('Edit OLT: ' + d.name,
+    '<div class="fg"><label>Device Name</label><input id="od-name" value="' + d.name + '"></div>' +
+    '<div class="fg"><label>IP Address</label><input id="od-ip" value="' + d.ip + '" style="font-family:var(--mono)"></div>' +
+    '<div class="fg"><label>Location</label><input id="od-loc" value="' + d.location + '"></div>' +
+    '<div class="fg"><label>Status</label><select id="od-status"><option ' + (d.status === 'online' ? 'selected' : '') + '>online</option><option ' + (d.status === 'offline' ? 'selected' : '') + '>offline</option></select></div>',
+    '<button class="btn btn-cyan" onclick="updateOLT(\'' + id + '\')">💾 Save</button>'
+  );
+}
+
+function updateOLT(id) {
+  const d = OLT_DEVICES.find(x => x.id === id);
+  d.name = getV('od-name'); d.ip = getV('od-ip'); d.location = getV('od-loc'); d.status = getV('od-status');
+  closeModal(); renderOLT(); toast('OLT updated', 'ok');
+}
+
+function pingAllOLT() {
+  OLT_DEVICES.forEach(d => { d.status = Math.random() > 0.1 ? 'online' : 'offline'; });
+  renderOLT(); toast('Ping complete: ' + OLT_DEVICES.filter(d => d.status === 'online').length + '/' + OLT_DEVICES.length + ' online', 'ok');
+}
+
+function pingDevice(id, type) {
+  const online = Math.random() > 0.1;
+  if (type === 'olt') { const d = OLT_DEVICES.find(x => x.id === id); if (d) d.status = online ? 'online' : 'offline'; renderOLT(); }
+  else { const d = MIKROTIK_DEVICES.find(x => x.id === id); if (d) d.status = online ? 'online' : 'offline'; renderMikroTik(); }
+  toast('Ping: ' + (online ? 'Online' : 'No response'), online ? 'ok' : 'err');
+}
+
+// ══════════════════════════════════════════════════════
+// MIKROTIK
+// ══════════════════════════════════════════════════════
+function renderMikroTik() {
+  document.getElementById('mt-cards').innerHTML = MIKROTIK_DEVICES.map(d =>
+    '<div class="device-card">' +
+    '<div class="device-icon mt">🔀</div>' +
+    '<div class="device-info">' +
+    '<div class="device-name">' + d.name + '</div>' +
+    '<div class="device-meta">' +
+      'Model: ' + d.model + '<br>' +
+      'IP: ' + d.ip + ':' + d.apiPort + '<br>' +
+      'Users: ' + d.users + ' active<br>' +
+      'Location: ' + d.location +
+    '</div>' +
+    '<div class="device-actions">' +
+      '<span class="badge b-' + d.status + '">' + d.status + '</span>' +
+      '<button class="btn btn-ghost btn-xs" onclick="pingDevice(\'' + d.id + '\',\'mt\')">Ping</button>' +
+      '<button class="btn btn-ghost btn-xs" onclick="editMT(\'' + d.id + '\')">Edit</button>' +
+    '</div></div></div>'
+  ).join('');
+
+  const rows = CUSTOMERS.filter(c => c.mtId && c.mtUser).map(c => {
+    const mt = MIKROTIK_DEVICES.find(d => d.id === c.mtId);
+    const pl = PLANS.find(p => p.id === c.planId);
+    return '<tr>' +
+      '<td style="font-family:var(--mono);font-size:11px">' + (mt ? mt.name : '—') + '</td>' +
+      '<td style="font-family:var(--mono);font-size:11px;color:var(--purple)">' + (c.mtUser || '—') + '</td>' +
+      '<td style="font-family:var(--mono);font-size:11px;color:var(--cyan)">' + c.ip + '</td>' +
+      '<td style="font-family:var(--mono);font-size:10px;color:var(--text3)">' + (pl ? pl.dl + '/' + pl.ul : '—') + '</td>' +
+      '<td><div class="name-cell"><div class="n" style="font-size:13px">' + c.name + '</div></div></td>' +
+      '<td><span class="badge b-' + (c.status === 'active' ? 'online' : 'offline') + '">' + (c.status === 'active' ? 'enabled' : 'disabled') + '</span></td>' +
+      '<td><div style="display:flex;gap:4px">' +
+        (c.status === 'active' ?
+          '<button class="btn btn-red btn-xs" onclick="suspendCustomer(\'' + c.id + '\');renderMikroTik()">Disable</button>' :
+          '<button class="btn btn-green btn-xs" onclick="activateCustomer(\'' + c.id + '\');renderMikroTik()">Enable</button>') +
+        '<button class="btn btn-ghost btn-xs" onclick="toast(\'Traffic reset for ' + (c.mtUser || '') + '\',\'ok\')">Reset</button>' +
+      '</div></td></tr>';
+  }).join('');
+  const tb = document.getElementById('mt-user-tbody');
+  if (tb) tb.innerHTML = rows || '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text3)">No users found</td></tr>';
+}
+
+function openAddMikroTik() {
+  openModal('Add MikroTik Router',
+    '<div class="form-row"><div class="fg"><label>Device Name</label><input id="md-name" placeholder="MikroTik-Core-01"></div><div class="fg"><label>Model</label><input id="md-model" placeholder="CCR2004"></div></div>' +
+    '<div class="form-row"><div class="fg"><label>IP Address</label><input id="md-ip" placeholder="10.0.1.x" style="font-family:var(--mono)"></div><div class="fg"><label>API Port</label><input id="md-port" value="8728" type="number"></div></div>' +
+    '<div class="form-row"><div class="fg"><label>Username</label><input id="md-user" value="admin"></div><div class="fg"><label>Password</label><input id="md-pass" type="password" placeholder="API password"></div></div>' +
+    '<div class="fg"><label>Location</label><input id="md-loc" placeholder="Server Room"></div>',
+    '<button class="btn btn-purple" onclick="saveMT()">＋ Add MikroTik</button>'
+  );
+}
+
+function saveMT() {
+  const d = { id: 'mt' + uid(), name: getV('md-name'), model: getV('md-model'), ip: getV('md-ip'), apiPort: parseInt(getV('md-port') || 8728), username: getV('md-user'), status: 'online', users: 0, location: getV('md-loc') };
+  if (!d.name || !d.ip) { toast('Name and IP required', 'err'); return; }
+  MIKROTIK_DEVICES.push(d); closeModal(); renderMikroTik(); toast('MikroTik added', 'ok');
+}
+
+function editMT(id) {
+  const d = MIKROTIK_DEVICES.find(x => x.id === id);
+  openModal('Edit MikroTik: ' + d.name,
+    '<div class="fg"><label>Device Name</label><input id="md-name" value="' + d.name + '"></div>' +
+    '<div class="fg"><label>IP Address</label><input id="md-ip" value="' + d.ip + '" style="font-family:var(--mono)"></div>' +
+    '<div class="fg"><label>API Port</label><input id="md-port" value="' + d.apiPort + '" type="number"></div>' +
+    '<div class="fg"><label>Location</label><input id="md-loc" value="' + d.location + '"></div>' +
+    '<div class="fg"><label>Status</label><select id="md-status"><option ' + (d.status === 'online' ? 'selected' : '') + '>online</option><option ' + (d.status === 'offline' ? 'selected' : '') + '>offline</option></select></div>',
+    '<button class="btn btn-purple" onclick="updateMT(\'' + id + '\')">💾 Save</button>'
+  );
+}
+
+function updateMT(id) {
+  const d = MIKROTIK_DEVICES.find(x => x.id === id);
+  d.name = getV('md-name'); d.ip = getV('md-ip'); d.apiPort = parseInt(getV('md-port') || 8728); d.location = getV('md-loc'); d.status = getV('md-status');
+  closeModal(); renderMikroTik(); toast('MikroTik updated', 'ok');
+}
+
+function pingAllMT() {
+  MIKROTIK_DEVICES.forEach(d => { d.status = Math.random() > 0.1 ? 'online' : 'offline'; });
+  renderMikroTik(); toast('Ping complete: ' + MIKROTIK_DEVICES.filter(d => d.status === 'online').length + '/' + MIKROTIK_DEVICES.length + ' online', 'ok');
+}
+
+function syncMT() {
+  toast('Syncing MikroTik users...', 'info');
+  setTimeout(() => toast('Sync complete — ' + CUSTOMERS.filter(c => c.mtUser).length + ' users synced', 'ok'), 1500);
+}
+
+// ══════════════════════════════════════════════════════
+// IP POOL
+// ══════════════════════════════════════════════════════
+function renderIPPool() {
+  const usedIPs = {};
+  CUSTOMERS.forEach(c => { if (c.ip) usedIPs[c.ip] = {name: c.name, status: c.status}; });
+
+  document.getElementById('ip-subnets').innerHTML = SUBNETS.map(sn => {
+    const parts = sn.network.split('/');
+    const base = parts[0].split('.').slice(0,3).join('.');
+    const tiles = [];
+    for (let i = 1; i <= 30; i++) {
+      const ip = base + '.' + i;
+      const owner = usedIPs[ip];
+      const cls = owner ? (owner.status === 'expired' || owner.status === 'suspended' ? 'expired' : 'used') : 'free';
+      tiles.push('<div class="ip-tile ' + cls + '" title="' + ip + (owner ? ' — ' + owner.name : '') + '">' + ip + (owner ? '<div class="owner">' + owner.name.split(' ')[0] + '</div>' : '') + '</div>');
+    }
+    const usedCnt = Object.keys(usedIPs).filter(ip => ip.startsWith(base + '.')).length;
+    return '<div class="card" style="margin-bottom:16px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">' +
+      '<div><div style="font-family:var(--head);font-size:16px;font-weight:700">' + sn.network + '</div>' +
+      '<div style="font-family:var(--mono);font-size:10px;color:var(--text3)">GW: ' + sn.gateway + ' · DNS: ' + sn.dns + ' · VLAN ' + sn.vlan + ' · ' + sn.type + '</div></div>' +
+      '<div style="font-family:var(--mono);font-size:11px;color:var(--text3)">' + usedCnt + ' used</div>' +
+      '<button class="btn btn-red btn-xs" onclick="deleteSubnet(\'' + sn.id + '\')">Remove</button></div>' +
+      '<div class="ip-pool">' + tiles.join('') + '</div></div>';
+  }).join('') || '<div style="text-align:center;padding:40px;color:var(--text3)">No subnets defined</div>';
+}
+
+function openAddSubnet() {
+  openModal('Add Subnet',
+    '<div class="form-row"><div class="fg"><label>Network (CIDR)</label><input id="sn-net" placeholder="192.168.2.0/24" style="font-family:var(--mono)"></div><div class="fg"><label>Gateway</label><input id="sn-gw" placeholder="192.168.2.1" style="font-family:var(--mono)"></div></div>' +
+    '<div class="form-row"><div class="fg"><label>DNS Server</label><input id="sn-dns" value="8.8.8.8" style="font-family:var(--mono)"></div><div class="fg"><label>VLAN ID</label><input id="sn-vlan" value="100" type="number"></div></div>' +
+    '<div class="fg"><label>Type</label><select id="sn-type"><option>Static</option><option>DHCP</option></select></div>',
+    '<button class="btn btn-cyan" onclick="saveSubnet()">＋ Add Subnet</button>'
+  );
+}
+
+function saveSubnet() {
+  const sn = { id: 'sn' + uid(), network: getV('sn-net'), gateway: getV('sn-gw'), dns: getV('sn-dns'), vlan: parseInt(getV('sn-vlan') || 100), type: getV('sn-type') };
+  if (!sn.network || !sn.gateway) { toast('Network and gateway required', 'err'); return; }
+  SUBNETS.push(sn); closeModal(); renderIPPool(); toast('Subnet added', 'ok');
+}
+
+function deleteSubnet(id) {
+  SUBNETS = SUBNETS.filter(s => s.id !== id);
+  renderIPPool(); toast('Subnet removed', 'warn');
+}
+
+// ══════════════════════════════════════════════════════
+// PLANS
+// ══════════════════════════════════════════════════════
+function renderPlans() {
+  const tb = document.getElementById('plans-tbody');
+  if (!tb) return;
+  tb.innerHTML = PLANS.map(p => {
+    const subs = CUSTOMERS.filter(c => c.planId === p.id).length;
+    const rev = subs * p.price;
+    return '<tr>' +
+      '<td><div style="font-weight:700;font-size:14px">' + p.name + '</div></td>' +
+      '<td style="font-family:var(--mono);font-size:12px;color:var(--green)">' + p.dl + '</td>' +
+      '<td style="font-family:var(--mono);font-size:12px;color:var(--cyan)">' + p.ul + '</td>' +
+      '<td style="font-family:var(--mono);font-size:11px;color:var(--text3)">' + p.burst + '</td>' +
+      '<td style="font-family:var(--head);font-size:18px;font-weight:700;color:var(--cyan)">' + taka(p.price) + '</td>' +
+      '<td style="font-family:var(--mono);font-size:11px">' + (p.fup > 0 ? p.fup + ' GB' : 'Unlimited') + '</td>' +
+      '<td style="font-family:var(--head);font-size:20px;font-weight:700">' + subs + '</td>' +
+      '<td style="font-family:var(--mono);font-size:11px;color:var(--green)">' + taka(rev) + '</td>' +
+      '<td><div style="display:flex;gap:4px">' +
+        '<button class="btn btn-ghost btn-xs" onclick="editPlan(\'' + p.id + '\')">Edit</button>' +
+        '<button class="btn btn-red btn-xs" onclick="deletePlan(\'' + p.id + '\')">✕</button>' +
+      '</div></td></tr>';
+  }).join('');
+}
+
+function openAddPlan() {
+  openModal('New Service Plan', planForm(null), '<button class="btn btn-cyan" onclick="savePlan(null)">＋ Create Plan</button>');
+}
+
+function editPlan(id) {
+  const p = PLANS.find(x => x.id === id);
+  openModal('Edit Plan: ' + p.name, planForm(p), '<button class="btn btn-cyan" onclick="savePlan(\'' + id + '\')">💾 Save</button>');
+}
+
+function planForm(p) {
+  return '<div class="form-row"><div class="fg"><label>Plan Name</label><input id="pf-name" value="' + (p ? p.name : '') + '" placeholder="Home 50M"></div>' +
+    '<div class="fg"><label>Price (৳/month)</label><input id="pf-price" type="number" value="' + (p ? p.price : '') + '" placeholder="900"></div></div>' +
+    '<div class="form-row3"><div class="fg"><label>Download Speed</label><input id="pf-dl" value="' + (p ? p.dl : '') + '" placeholder="50 Mbps"></div>' +
+    '<div class="fg"><label>Upload Speed</label><input id="pf-ul" value="' + (p ? p.ul : '') + '" placeholder="25 Mbps"></div>' +
+    '<div class="fg"><label>Burst Speed</label><input id="pf-burst" value="' + (p ? p.burst : '') + '" placeholder="75 Mbps"></div></div>' +
+    '<div class="form-row"><div class="fg"><label>FUP Limit (GB, 0=unlimited)</label><input id="pf-fup" type="number" value="' + (p ? p.fup : 0) + '"></div>' +
+    '<div class="fg"><label>Billing Cycle (days)</label><input id="pf-cycle" type="number" value="' + (p ? p.cycle : 30) + '"></div></div>';
+}
+
+function savePlan(id) {
+  const data = { name: getV('pf-name'), dl: getV('pf-dl'), ul: getV('pf-ul'), burst: getV('pf-burst'), price: parseFloat(getV('pf-price') || 0), fup: parseInt(getV('pf-fup') || 0), cycle: parseInt(getV('pf-cycle') || 30) };
+  if (!data.name || !data.price) { toast('Name and price required', 'err'); return; }
+  if (id) { Object.assign(PLANS.find(p => p.id === id), data); toast('Plan updated', 'ok'); }
+  else { PLANS.push({...data, id: 'pl' + uid()}); toast('Plan created', 'ok'); }
+  closeModal(); renderPlans();
+}
+
+function deletePlan(id) {
+  const inUse = CUSTOMERS.filter(c => c.planId === id).length;
+  if (inUse > 0) { toast('Cannot delete — ' + inUse + ' customers using this plan', 'err'); return; }
+  PLANS = PLANS.filter(p => p.id !== id);
+  renderPlans(); toast('Plan deleted', 'warn');
+}
+
+// ══════════════════════════════════════════════════════
+// REPORTS
+// ══════════════════════════════════════════════════════
+function renderReports() {
+  const totalRev = INVOICES.filter(i => i.status === 'paid').reduce((s, i) => s + i.amount, 0);
+  const outstanding = INVOICES.filter(i => i.status !== 'paid').reduce((s, i) => s + i.amount, 0);
+  const active = CUSTOMERS.filter(c => c.status === 'active').length;
+  const arpu = active > 0 ? Math.round(totalRev / active) : 0;
+
+  document.getElementById('report-stats').innerHTML =
+    '<div class="stat" style="--c:var(--green)"><div class="stat-label">Total Revenue</div><div class="stat-val">' + taka(totalRev) + '</div><div class="stat-detail">This month</div><div class="stat-icon">৳</div></div>' +
+    '<div class="stat" style="--c:var(--red)"><div class="stat-label">Outstanding</div><div class="stat-val">' + taka(outstanding) + '</div><div class="stat-detail">Unpaid + overdue</div><div class="stat-icon">⚠</div></div>' +
+    '<div class="stat" style="--c:var(--cyan)"><div class="stat-label">Active Customers</div><div class="stat-val">' + active + '</div><div class="stat-detail">Of ' + CUSTOMERS.length + ' total</div><div class="stat-icon">◉</div></div>' +
+    '<div class="stat" style="--c:var(--purple)"><div class="stat-label">ARPU</div><div class="stat-val">' + taka(arpu) + '</div><div class="stat-detail">Avg revenue/user</div><div class="stat-icon">📊</div></div>' +
+    '<div class="stat" style="--c:var(--amber)"><div class="stat-label">Collection Rate</div><div class="stat-val">' + (totalRev + outstanding > 0 ? Math.round(totalRev / (totalRev + outstanding) * 100) : 100) + '%</div><div class="stat-detail">Paid vs total billed</div><div class="stat-icon">✓</div></div>';
+
+  // Plan distribution
+  document.getElementById('plan-dist').innerHTML = PLANS.map(p => {
+    const cnt = CUSTOMERS.filter(c => c.planId === p.id).length;
+    const pct = CUSTOMERS.length > 0 ? Math.round(cnt / CUSTOMERS.length * 100) : 0;
+    return '<div style="margin-bottom:12px">' +
+      '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">' +
+      '<span style="font-weight:600">' + p.name + '</span>' +
+      '<span style="font-family:var(--mono);color:var(--text3)">' + cnt + ' users · ' + pct + '%</span></div>' +
+      '<div class="prog-bar"><div class="prog-fill" style="width:' + pct + '%"></div></div></div>';
+  }).join('');
+
+  // Payment summary
+  const paid = INVOICES.filter(i => i.status === 'paid').length;
+  const unpaid = INVOICES.filter(i => i.status === 'unpaid').length;
+  const overdue = INVOICES.filter(i => i.status === 'overdue').length;
+  const total = INVOICES.length;
+  document.getElementById('pay-summary').innerHTML = [
+    { label: 'Paid', count: paid, color: 'var(--green)', badge: 'b-paid' },
+    { label: 'Unpaid', count: unpaid, color: 'var(--amber)', badge: 'b-unpaid' },
+    { label: 'Overdue', count: overdue, color: 'var(--red)', badge: 'b-overdue' },
+  ].map(r =>
+    '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)">' +
+    '<span class="badge ' + r.badge + '">' + r.label + '</span>' +
+    '<span style="font-family:var(--mono);font-size:12px">' + r.count + ' invoices</span>' +
+    '<span style="font-family:var(--head);font-size:18px;font-weight:700;color:' + r.color + '">' + (total > 0 ? Math.round(r.count / total * 100) : 0) + '%</span></div>'
+  ).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+renderDashboard();
+</script>
+</body>
+</html>
